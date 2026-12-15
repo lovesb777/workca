@@ -403,7 +403,7 @@ table.sheet {
 .sheet .pair { display: flex; }
 .sheet .pair input { flex: 1 1 0; min-width: 0; }
 .sheet .pair input + input { border-left: 1px solid var(--line-soft); }
-.sheet .meals { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.sheet .meals { display: flex; justify-content: center; align-items: center; gap: 5px; }
 .sheet .chip {
   display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px;
   font-size: 0.78rem; font-weight: 500; color: var(--muted);
@@ -436,6 +436,7 @@ table.sheet {
     "att att req req"
     "sys sys per per"
     "bf bf dn dn"
+    "nb nb nb nb"
     "work work ot ott";
 }
 :where(.layout-mobile) .sheet th, :where(.layout-mobile) .sheet td, :where(.layout-mobile) .sheet .c-day, :where(.layout-mobile) .sheet tfoot th, :where(.layout-mobile) .sheet tfoot td {
@@ -469,6 +470,7 @@ table.sheet {
 :where(.layout-mobile) .sheet .k-req { grid-area: req; }
 :where(.layout-mobile) .sheet .k-bf { grid-area: bf; }
 :where(.layout-mobile) .sheet .k-dn { grid-area: dn; }
+:where(.layout-mobile) .sheet .k-nb { grid-area: nb; }
 :where(.layout-mobile) .sheet .k-work { grid-area: work; }
 :where(.layout-mobile) .sheet .k-ot { grid-area: ot; }
 :where(.layout-mobile) .sheet .k-ott { grid-area: ott; }
@@ -525,7 +527,7 @@ table.sheet {
 :where(.layout-mobile) .week-tabs button small { display: block; font-family: var(--font-num); font-size: 0.72rem; font-weight: 500; }
 :where(.layout-mobile) .week-tabs button small:empty { display: none; }
 :where(.layout-mobile) .week-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-/* 간단히 보기 카드: 요일·확정 / 출퇴근 / 퇴근 안내 / 근태·식사 / 비업무·잔특근 */
+/* 간단히 보기 카드: 요일·확정 / 출퇴근 / 퇴근 안내 / 근태 / 식사·휴게 없음 / 비업무·잔특근 */
 :where(.layout-mobile) .sheet.compact th, :where(.layout-mobile) .sheet.compact td { height: auto; }
 :where(.layout-mobile) .sheet.compact .c-day { padding: 0; }
 :where(.layout-mobile) .sheet.compact tr.week-sep { display: none; }
@@ -535,7 +537,8 @@ table.sheet {
     "day day work reset"
     "start start end end"
     "guide guide guide guide"
-    "att att meal meal"
+    "att att att att"
+    "meal meal meal meal"
     "nw nw ot2 ot2";
 }
 :where(.layout-mobile) .sheet .k-guide { grid-area: guide; }
@@ -560,7 +563,7 @@ table.sheet {
 :where(.layout-mobile) .sheet.compact .g-fit::before { content: '맞춤 퇴근'; }
 :where(.layout-mobile) .sheet.compact .g-honey::before { content: '꿀근무'; }
 :where(.layout-mobile) .sheet.compact .g-leave::before { content: '가능'; }
-:where(.layout-mobile) .sheet.compact .meals { justify-content: flex-start; height: 42px; }
+:where(.layout-mobile) .sheet.compact .meals { flex-wrap: wrap; justify-content: flex-start; gap: 6px; min-height: 42px; }
 :where(.layout-mobile) .sheet.compact .chip { padding: 8px 12px 8px 10px; font-size: 0.88rem; }
 :where(.layout-mobile) .sheet.compact .chip input { width: 16px; height: 16px; }
 :where(.layout-mobile) .sheet.compact .pair { gap: 6px; }
@@ -709,9 +712,10 @@ table.sheet {
       <li><b>출근 시간</b>: 숫자만 치면 두 자리마다 ":"가 자동으로 들어갑니다(090000 → 09:00:00, 첫 숫자가 3~9면 한 자리 시로 보아 9 → 9:). 분·초를 비우면 0으로 채웁니다. ▾ 버튼으로 시·분·초를 하나씩 고를 수도 있습니다. 6:00:00부터 출근할 수 있습니다</li>
       <li><b>퇴근 시간</b>: 출근 시간과 같은 방법으로 입력하거나 고르세요. 출근보다 이른 시각은 다음 날로 계산하며, 다음 날 5:59:59까지 퇴근할 수 있습니다</li>
       <li><b>휴게</b>: 평일에는 근무 4시간마다 30분이 빠집니다. 6:00 출근이면 10:30 퇴근이 4시간, 15:00 퇴근이 8시간(체류 9시간), 19:30 퇴근이 12시간입니다. 주말·휴일 근무에는 휴게를 빼지 않습니다</li>
+      <li><b>휴게 없음</b>: 평일에 4시간만 근무하고 식사(조식·중식)를 하지 않은 날에 체크하세요. 그날은 휴게 30분을 빼지 않아 9:00 출근이면 13:00 퇴근이 4시간 근무가 되고, 퇴근 가능 시각도 출근 + 4시간으로 바뀝니다. 휴게가 30분 한 번만 생기는 날(체류 8시간 30분 미만)에만 적용하며, 그보다 오래 머문 날은 체크해도 원래대로 휴게를 뺍니다. 주말·휴일 근무에는 원래 휴게가 없어 달라지지 않습니다</li>
       <li><b>꿀근무 퇴근</b>: 출근 시간 + 8시간 29분입니다. 체류 8시간 30분부터 휴게 30분이 한 번 더 빠지므로, 이 시각까지 퇴근하면 휴게는 30분만 빠집니다</li>
-      <li><b>퇴근 가능</b>: 출근 시간 + 4시간 30분(4시간 근무 + 휴게 30분)입니다. 연차·휴일·주말에는 표시하지 않습니다</li>
-      <li><b>맞춤 퇴근</b>: 다른 날은 지금 입력대로 둘 때, 그날 몇 시에 퇴근하면 누적 근무가 필수 근무 시간과 딱 맞는지 보여 줍니다. 휴게·식사·비업무·잔특근 인정까지 반영합니다. 출근한 평일은 최소 4시간 30분을 머물러야 하므로 퇴근 가능 시각보다 이르게 나오지 않습니다(주말·휴일 근무는 휴게도 최소 체류도 없음). "필요 없음"은 주말·휴일 근무일에 그날 근무하지 않아도 이미 채운 경우, "불가"는 다음 날 5:59:59까지 퇴근해도 모자란 경우입니다</li>
+      <li><b>퇴근 가능</b>: 출근 시간 + 4시간 30분(4시간 근무 + 휴게 30분)입니다. 「휴게 없음」을 체크한 날은 출근 시간 + 4시간입니다. 연차·휴일·주말에는 표시하지 않습니다</li>
+      <li><b>맞춤 퇴근</b>: 다른 날은 지금 입력대로 둘 때, 그날 몇 시에 퇴근하면 누적 근무가 필수 근무 시간과 딱 맞는지 보여 줍니다. 휴게·식사·비업무·잔특근 인정까지 반영합니다. 출근한 평일은 최소 4시간 30분(휴게 없음이면 4시간)을 머물러야 하므로 퇴근 가능 시각보다 이르게 나오지 않습니다(주말·휴일 근무는 휴게도 최소 체류도 없음). "필요 없음"은 주말·휴일 근무일에 그날 근무하지 않아도 이미 채운 경우, "불가"는 다음 날 5:59:59까지 퇴근해도 모자란 경우입니다</li>
       <li><b>초과 근무 시간</b>: 누적이 필수 시간을 넘으면 요약의 미충족 칸이 초과 근무 시간으로 바뀝니다(잔특근 인정분 제외)</li>
       <li><b>비업무 시간</b>: 숫자로 분을 1분 단위로 입력하세요</li>
       <li><b>식사</b>: 조식·석식을 먹었으면 체크하세요. 한 끼에 30분씩 근무 시간에서 빠집니다</li>
@@ -720,7 +724,7 @@ table.sheet {
       <li><b>배경 · 아이콘</b>: 오른쪽 위 「✦ 배경」에서 몽글몽글 · 깅엄 체크 · 별사탕 · 배경 없음을 고릅니다(이 기기에 기억). index.html과 같은 폴더에 <code>logo.png</code>를 올리면 제목·탭·홈 화면 아이콘이 그 이미지로 바뀌고, <code>pattern.png</code>를 올리면 배경 메뉴에 「내 이미지」가 생깁니다(투명 배경 PNG 권장)</li>
       <li><b>밝기</b>: 오른쪽 위 반달 · 해 · 달 버튼으로 자동(기기 설정을 따름) · 밝게 · 어둡게를 고릅니다. 고른 밝기는 이 기기에 기억됩니다</li>
       <li><b>화면</b>: 오른쪽 위 「자동 / PC / 모바일」로 화면 형태를 고릅니다. 자동은 화면 너비에 맞추고, PC는 휴대폰에서도 표로(가로로 밀어서 보기), 모바일은 PC에서도 요일별 카드로 보여 줍니다. 고른 형태는 이 기기에 기억됩니다</li>
-      <li><b>보기</b>: 「기본 보기」는 원본 엑셀과 같은 칸을, 「간단히 보기」는 비슷한 칸을 합친 표를 보여 줍니다. 간단히 보기에서는 꿀근무·퇴근 가능·맞춤 퇴근이 '퇴근 안내' 한 칸에 모이고, 비업무·식사·잔특근도 각각 한 칸으로 합쳐집니다. 처음에는 간단히 보기로 열리고, 고른 보기는 이 기기에 기억됩니다</li>
+      <li><b>보기</b>: 「기본 보기」는 원본 엑셀과 같은 칸을, 「간단히 보기」는 비슷한 칸을 합친 표를 보여 줍니다. 간단히 보기에서는 꿀근무·퇴근 가능·맞춤 퇴근이 '퇴근 안내' 한 칸에 모이고, 비업무·식사(휴게 없음 포함)·잔특근도 각각 한 칸으로 합쳐집니다. 처음에는 간단히 보기로 열리고, 고른 보기는 이 기기에 기억됩니다</li>
       <li><b>초기화 / 비우기</b>: 줄 끝의 「초기화」는 그 요일을 기본값(평일 9:00~18:00, 주말 빈칸)으로 되돌리고, 「비우기」는 그 요일의 입력을 모두 지웁니다. 「전체 초기화」·「전체 비우기」는 표 전체에 같은 동작을 합니다</li>
       <li><b>키보드</b>: Tab은 직접 입력 칸(출퇴근 시간, 비업무, 잔특근 신청) 사이만 이동합니다. Enter·↑·↓는 같은 열의 위아래 칸으로, 시간 칸에서 Alt+↓는 시·분·초 선택 창을 엽니다(←→ 칸 이동, ↑↓ 값 변경, Enter 닫기)</li>
     </ul>
@@ -814,7 +818,7 @@ const WEEKEND = ['토', '토요일', 'SUN', 'SAT', '일', '일요일'];
 const WEEKDAYS = ['월', '화', '수', '목', '금'];
 
 // WorkTime.CalculateWorkTime — 확정 근무 시간
-function calculateWorkTime(dayCell, holidayCell, startCell, endCell, break1Cell, break2Cell, mealMinutes = 0) {
+function calculateWorkTime(dayCell, holidayCell, startCell, endCell, break1Cell, break2Cell, mealMinutes = 0, noBreak = false) {
   return udf(() => {
     let dayOfWeek = cStr(dayCell);
     const holidayFlag = cStr(holidayCell);
@@ -845,6 +849,12 @@ function calculateWorkTime(dayCell, holidayCell, startCell, endCell, break1Cell,
       while (remainingMinutes - totalBreakMinutes >= 240 * (breakCount + 1)) {
         breakCount += 1;
         totalBreakMinutes = breakCount * 30;
+      }
+      // (추가) 휴게 없음: 4시간 근무 구간(휴게가 30분 한 번만 생기는 날)에 식사를 하지 않았으면 그 휴게 30분을 빼지 않는다.
+      // 체류 8시간 30분부터(휴게가 두 번 이상 생기는 날)는 체크해도 원래대로 뺀다.
+      if (noBreak && breakCount === 1) {
+        breakCount = 0;
+        totalBreakMinutes = 0;
       }
     }
 
@@ -1024,17 +1034,20 @@ function addMinutes(cell, minutes) {
 
 // (추가) 퇴근 가능: 출근 + 4시간 30분(4시간 근무 + 휴게 30분). 평일·반차·반반차만 해당하고
 // 연차·휴일·주말은 제외한다. 반환값은 출근일 0시부터의 초. 다음 날 5:59:59를 넘으면 null.
+// '휴게 없음'을 체크한 날은 휴게 30분이 생기지 않으므로 출근 + 4시간.
 const MIN_STAY_SECONDS = (4 * 60 + 30) * 60;
-function earliestLeaveTime(day, holiday, vacation, start) {
+const NO_BREAK_STAY_SECONDS = 4 * 60 * 60;
+const minStaySeconds = (noBreak) => (noBreak ? NO_BREAK_STAY_SECONDS : MIN_STAY_SECONDS);
+function earliestLeaveTime(day, holiday, vacation, start, noBreak = false) {
   if (typeof start !== 'number') return null;
   if (!WEEKDAYS.includes(day) || String(holiday ?? '').toUpperCase() === 'O' || vacation === '연차') return null;
-  const leave = Math.round(start * 86400) + MIN_STAY_SECONDS;
+  const leave = Math.round(start * 86400) + minStaySeconds(noBreak);
   return leave < 86400 + DAY_START_SECONDS ? leave : null;
 }
 
 // (추가) 맞춤 퇴근: 다른 날은 입력한 그대로 둘 때, 그날 몇 시에 퇴근하면 누적 근무(잔특근 제외)가 필수 시간과 딱 맞는지.
 // 출근부터 1분씩 늘려 처음으로 누적 ≥ 필수가 되는 시각을 찾는다. 휴게·식사·비업무·잔특근 인정이 모두 반영된다.
-// 출근한 평일(퇴근 가능 시각이 있는 날)은 최소 4시간 30분을 머물러야 하므로 퇴근 가능 시각부터 찾는다.
+// 출근한 평일(퇴근 가능 시각이 있는 날)은 최소 4시간 30분(휴게 없음이면 4시간)을 머물러야 하므로 퇴근 가능 시각부터 찾는다.
 // 반환값: 출근일 0시부터의 초, 'met'(주말·휴일 근무일에 그날 근무하지 않아도 채움),
 // 'late'(다음 날 5:59:59까지 퇴근해도 모자람), null(해당 없음)
 const toMinutes = (cell) => {
@@ -1052,10 +1065,10 @@ function fitLeaveTimes(rows, holidays, starts, meals, leaveMinutes, work, overti
     if (counted.some((c, j) => j !== i && c === null)) return null;
     const others = counted.reduce((sum, c, j) => (j === i ? sum : sum + c), 0);
     const startSec = Math.round(starts[i] * 86400);
-    const first = leave[i] === null ? 0 : MIN_STAY_SECONDS / 60;
+    const first = leave[i] === null ? 0 : minStaySeconds(r.noBreak) / 60;
     for (let k = first; startSec + k * 60 < 86400 + DAY_START_SECONDS; k++) {
       const endSec = startSec + k * 60;
-      const actual = calculateWorkTime(r.day, holidays[i], starts[i], (endSec % 86400) / 86400, r.sys, r.personal, meals[i]);
+      const actual = calculateWorkTime(r.day, holidays[i], starts[i], (endSec % 86400) / 86400, r.sys, r.personal, meals[i], r.noBreak === true);
       if (isErr(actual)) return null;
       const ot = overtimeMinutes(calculateOvertime(r.day, holidays[i], r.requested, actual));
       if (others + toMinutes(addMinutes(actual, leaveMinutes[i])) - ot >= target) return k === 0 ? 'met' : endSec;
@@ -1065,7 +1078,7 @@ function fitLeaveTimes(rows, holidays, starts, meals, leaveMinutes, work, overti
 }
 
 // 시트 하나를 다시 계산한다.
-// rows: [{ day, holiday, vacation, start, end, sys, personal, requested, breakfast, dinner }] (셀 값, 식사는 true/false)
+// rows: [{ day, holiday, vacation, start, end, sys, personal, requested, breakfast, dinner, noBreak }] (셀 값, 식사·휴게 없음은 true/false)
 function computeSheet(rows) {
   // (추가) 근태 '휴일'은 원본의 공휴일/휴무 "O"와 같게 계산한다. 화면에는 공휴일/휴무 칸이 없다.
   const holidays = rows.map((r) => (r.vacation === '휴일' ? 'O' : r.holiday ?? null));
@@ -1079,11 +1092,11 @@ function computeSheet(rows) {
   // 실제 근무(연차는 출근하지 않으므로 0)
   const actual = rows.map((r, i) => (r.vacation === '연차' && leaveMinutes[i]
     ? hhmm(0)
-    : calculateWorkTime(r.day, holidays[i], starts[i], ends[i], r.sys, r.personal, meals[i])));
+    : calculateWorkTime(r.day, holidays[i], starts[i], ends[i], r.sys, r.personal, meals[i], r.noBreak === true)));
   const work = actual.map((w, i) => addMinutes(w, leaveMinutes[i]));
   const overtime = rows.map((r, i) => calculateOvertime(r.day, holidays[i], r.requested, actual[i]));
   const honey = rows.map((r, i) => honeyLeaveTime(r.day, holidays[i], r.vacation, starts[i]));
-  const leave = rows.map((r, i) => earliestLeaveTime(r.day, holidays[i], r.vacation, starts[i]));
+  const leave = rows.map((r, i) => earliestLeaveTime(r.day, holidays[i], r.vacation, starts[i], r.noBreak === true));
   const overtimeText = overtime.map(textHHMM);
   const totals = {
     requested: sumOvertimeMin(rows.map((r) => r.requested)),
@@ -1121,7 +1134,8 @@ const choiceToCell = (text) => (text === '' ? null : text);
 // ==== engine:end ====
 
 const TEXT_FIELDS = ['vacation', 'start', 'end', 'sys', 'personal', 'requested'];
-const MEAL_FIELDS = ['breakfast', 'dinner'];
+// 체크 칸: 조식·석식(한 끼에 −30분), 휴게 없음(4시간 근무·식사 안 함 → 휴게 30분 없음)
+const CHECK_FIELDS = ['breakfast', 'dinner', 'noBreak'];
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const SHEETS = {
   w2: { days: [...DAYS, ...DAYS], weeks: true },
@@ -1129,7 +1143,7 @@ const SHEETS = {
 const STORE_KEY = 'worktime-calculator-v3';
 
 const blankRow = () => ({
-  vacation: '', start: '', end: '', sys: '', personal: '', requested: '', breakfast: false, dinner: false,
+  vacation: '', start: '', end: '', sys: '', personal: '', requested: '', breakfast: false, dinner: false, noBreak: false,
   autoHoliday: false, // 기준일의 공휴일로 자동 적용한 '휴일'인지
 });
 // 초기화 기본값: 평일은 9:00~18:00(체류 9시간), 주말은 빈칸
@@ -1138,7 +1152,7 @@ const DEFAULT_END = '18:00:00';
 const defaultRow = (day) => (WEEKDAYS.includes(day) ? { ...blankRow(), start: DEFAULT_START, end: DEFAULT_END } : blankRow());
 const defaultData = () => Object.fromEntries(Object.entries(SHEETS).map(([key, cfg]) => [key, cfg.days.map(defaultRow)]));
 const defaultSample = () => Object.fromEntries(Object.keys(SHEETS).map((key) => [key, true]));
-const sameRows = (a, b) => a.every((r, i) => [...TEXT_FIELDS, ...MEAL_FIELDS].every((f) => r[f] === b[i][f]));
+const sameRows = (a, b) => a.every((r, i) => [...TEXT_FIELDS, ...CHECK_FIELDS].every((f) => r[f] === b[i][f]));
 // 표가 기본값 그대로인지 기록한다. 기본값 그대로인 표는 다음에 열 때 최신 기본값으로 다시 채운다.
 function syncPristine() {
   state.sample[state.sheet] = sameRows(state.data[state.sheet], defaultData()[state.sheet]);
@@ -1183,7 +1197,7 @@ function currentWeek() {
 function migrateRow(r) {
   const row = blankRow();
   for (const f of TEXT_FIELDS) row[f] = r[f];
-  for (const f of MEAL_FIELDS) row[f] = r[f] === true;
+  for (const f of CHECK_FIELDS) row[f] = r[f] === true;
   row.autoHoliday = r.autoHoliday === true;
   if (row.vacation === '' && String(r.holiday ?? '').toUpperCase() === 'O') row.vacation = '휴일';
   return row;
@@ -1260,7 +1274,7 @@ function fieldId(i, f) {
 function fillRow(i) {
   const row = state.data[state.sheet][i];
   for (const f of TEXT_FIELDS) $(fieldId(i, f)).value = row[f];
-  for (const f of MEAL_FIELDS) $(fieldId(i, f)).checked = row[f];
+  for (const f of CHECK_FIELDS) $(fieldId(i, f)).checked = row[f];
 }
 // 휴일·연차를 고르면 기본 출퇴근 시간을 비운다(직접 입력한 시간은 그대로).
 // 반차·반반차는 기본 퇴근 시간을 4시간·6시간 근무 + 휴게 30분 뒤로 바꾸고, 근태를 비우면 18:00으로 되돌린다.
@@ -1288,11 +1302,12 @@ function rowLabel(i) {
 }
 
 // 열 너비(px): 요일부터 초기화까지. 2주 단위는 맨 앞에 구간 열이 붙는다.
-const COL_WIDTHS = [56, 84, 104, 104, 200, 104, 60, 60, 48, 48, 76, 84, 56, 64, 104];
+const COL_WIDTHS = [56, 84, 100, 100, 200, 98, 56, 56, 48, 48, 48, 72, 80, 56, 60, 104];
+const NO_BREAK_TITLE = '평일에 4시간만 근무하고 식사(조식·중식)를 하지 않은 날에 체크하면 휴게 30분을 빼지 않습니다. 퇴근 가능 시각도 출근 + 4시간이 됩니다(체류 8시간 30분부터는 원래대로 휴게를 뺍니다)';
 const FIT_TITLE = '다른 날은 지금 입력대로 둘 때, 이 날 이 시각에 퇴근하면 누적 근무가 필수 근무 시간과 딱 맞습니다';
 const WEEK_COL_WIDTH = 56;
-// 간단히 보기 열 너비: 요일, 근태, 출근, 퇴근, 확정, 퇴근 안내, 비업무, 식사, 잔특근, 버튼
-const COMPACT_WIDTHS = [84, 80, 108, 108, 72, 216, 120, 128, 132, 68];
+// 간단히 보기 열 너비: 요일, 근태, 출근, 퇴근, 확정, 퇴근 안내, 비업무, 식사·휴게, 잔특근, 버튼
+const COMPACT_WIDTHS = [84, 80, 108, 108, 72, 216, 120, 232, 132, 68];
 const ICON_RESET = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M4.5 2v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_CLEAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const CHEVRON ='<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1319,6 +1334,7 @@ function renderTable() {
     + `<th rowspan="2" scope="col" class="h-fit" title="${FIT_TITLE}">맞춤 퇴근</th>`
     + '<th colspan="2" scope="colgroup">비업무(분)</th>'
     + '<th colspan="2" scope="colgroup">식사 −30분</th>'
+    + `<th rowspan="2" scope="col" title="${NO_BREAK_TITLE}">휴게<br>없음</th>`
     + '<th rowspan="2" scope="col">잔특근<br>신청(분)</th>'
     + '<th rowspan="2" scope="col">확정<br>근무 시간</th>'
     + '<th colspan="2" scope="colgroup">잔특근 인정</th>'
@@ -1337,12 +1353,13 @@ function renderTable() {
       + `<td class="in k-att" data-label="근태">${c.att}</td>`
       + `<td class="in k-start" data-label="출근">${c.start}</td>`
       + `<td class="in k-end" data-label="퇴근">${c.end}</td>`
-      + '<td class="honey k-honey" data-label="꿀근무 / 퇴근 가능" data-o="honey" title="왼쪽: 꿀근무 퇴근(출근 + 8시간 29분) / 오른쪽: 퇴근 가능(출근 + 4시간 30분)"></td>'
+      + '<td class="honey k-honey" data-label="꿀근무 / 퇴근 가능" data-o="honey" title="왼쪽: 꿀근무 퇴근(출근 + 8시간 29분) / 오른쪽: 퇴근 가능(출근 + 4시간 30분, 휴게 없음이면 + 4시간)"></td>'
       + '<td class="fit k-fit" data-label="맞춤 퇴근 (필수 시간 딱 맞춤)" data-o="fit"></td>'
       + `<td class="in k-sys" data-label="비업무 시스템(분)">${c.sys}</td>`
       + `<td class="in k-per" data-label="비업무 개인(분)">${c.personal}</td>`
       + `<td class="in check k-bf" data-label="조식 −30분">${c.breakfast}</td>`
       + `<td class="in check k-dn" data-label="석식 −30분">${c.dinner}</td>`
+      + `<td class="in check k-nb" data-label="휴게 없음 (4시간 근무 · 식사 안 함)" title="${NO_BREAK_TITLE}">${c.noBreak}</td>`
       + `<td class="in k-req" data-label="잔특근 신청(분)">${c.requested}</td>`
       + '<td class="out k-work" data-label="확정 근무" data-o="work"></td>'
       + '<td class="out k-ot" data-label="인정(분)" data-o="overtime"></td>'
@@ -1351,7 +1368,7 @@ function renderTable() {
       + '</tr>';
   });
 
-  html += `</tbody><tfoot><tr><th scope="row" colspan="${cfg.weeks ? 11 : 10}">누적 시간</th>`
+  html += `</tbody><tfoot><tr><th scope="row" colspan="${cfg.weeks ? 12 : 11}">누적 시간</th>`
     + '<td class="k-f1" data-label="잔특근 신청 합계" data-t="requested"></td>'
     + '<td class="k-f2" data-label="확정 근무 합계" data-t="work"></td>'
     + '<td class="k-f3" data-label="잔특근 인정 합계" data-t="overtime"></td>'
@@ -1374,9 +1391,9 @@ function renderCompactTable() {
     + '<th scope="col">출근</th>'
     + '<th scope="col">퇴근</th>'
     + '<th scope="col">확정 근무</th>'
-    + `<th scope="col" class="h-guide" title="맞춤: ${FIT_TITLE} / 꿀근무: 출근 + 8시간 29분 / 가능: 출근 + 4시간 30분">퇴근 안내<small>${guideHead}</small></th>`
+    + `<th scope="col" class="h-guide" title="맞춤: ${FIT_TITLE} / 꿀근무: 출근 + 8시간 29분 / 가능: 출근 + 4시간 30분(휴게 없음이면 + 4시간)">퇴근 안내<small>${guideHead}</small></th>`
     + '<th scope="col">비업무(분)<small>시스템 · 개인</small></th>'
-    + '<th scope="col">식사 −30분</th>'
+    + `<th scope="col" title="휴게 없음: ${NO_BREAK_TITLE}">식사 · 휴게<small>식사 −30분 · 휴게 없음</small></th>`
     + '<th scope="col">잔특근(분)<small>신청 → 인정</small></th>'
     + '<th scope="col"><span class="sr">요일별 초기화·비우기</span></th>'
     + '</tr></thead><tbody>';
@@ -1400,7 +1417,7 @@ function renderCompactTable() {
       + '<td class="leave-guide k-guide" data-o="guide">'
       + '<span class="g g-fit" data-o="fit"></span><span class="g g-honey" data-o="honey"></span><span class="g g-leave" data-o="leave"></span></td>'
       + `<td class="in k-nw" data-label="비업무 시스템 · 개인(분)"><div class="pair">${c.sys}${c.personal}</div></td>`
-      + `<td class="k-meal"><div class="meals"><label class="chip">${c.breakfast}<span>조식</span></label><label class="chip">${c.dinner}<span>석식</span></label></div></td>`
+      + `<td class="k-meal"><div class="meals"><label class="chip">${c.breakfast}<span>조식</span></label><label class="chip">${c.dinner}<span>석식</span></label><label class="chip" title="${NO_BREAK_TITLE}">${c.noBreak}<span>휴게 없음</span></label></div></td>`
       + `<td class="k-ot2" data-label="잔특근 신청 → 인정(분)"><div class="req-ot">${c.requested}<span class="arrow" aria-hidden="true">→</span><span class="ot" data-o="overtime"></span></div></td>`
       + `<td class="k-reset">${c.iconButtons}</td>`
       + '</tr>';
@@ -1438,6 +1455,7 @@ function rowCells(i, day, wk, week, label) {
     personal: num('personal', '비업무 개인(분)', compact ? '개인' : ''),
     breakfast: check('breakfast', '조식'),
     dinner: check('dinner', '석식'),
+    noBreak: check('noBreak', '휴게 없음(4시간 근무, 식사 안 함)'),
     requested: num('requested', '잔특근 신청 시간(분)', compact ? '신청' : ''),
     buttons: '<div class="row-actions">'
       + `<button type="button" class="row-reset" tabindex="-1" aria-label="${label} 초기화">초기화</button>`
@@ -1507,7 +1525,7 @@ function showFitTime(el, fit, short = false, minimum = false) {
   el.title = fit === 'met' ? '이 날 근무하지 않아도 필수 근무 시간을 채웁니다'
     : fit === 'late' ? '다음 날 5:59:59까지 퇴근해도 필수 근무 시간에 모자랍니다'
       : fit === null ? ''
-        : minimum ? '출근한 날은 최소 4시간 30분을 머물러야 해서 퇴근 가능 시각과 같습니다' : FIT_TITLE;
+        : minimum ? '출근한 날은 최소 4시간 30분(휴게 없음이면 4시간)을 머물러야 해서 퇴근 가능 시각과 같습니다' : FIT_TITLE;
   if (fit === null) return;
   if (typeof fit === 'string') {
     el.textContent = fit === 'met' ? '필요 없음' : '불가';
@@ -1568,6 +1586,7 @@ function recalc() {
     requested: numberInputToCell(raw.requested),
     breakfast: raw.breakfast,
     dinner: raw.dinner,
+    noBreak: raw.noBreak,
   }));
   const res = computeSheet(rows);
 
